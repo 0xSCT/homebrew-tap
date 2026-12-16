@@ -1,20 +1,14 @@
 class Sdl3Static < Formula
   desc "SDL3 built with static libraries only (SCT static-link builds)"
   homepage "https://libsdl.org"
-  url "https://github.com/libsdl-org/SDL/releases/download/release-3.4.20/SDL3-3.4.20.tar.gz"
-  sha256 "f3bb06f55bed9557227a700af2ea62e49497ebdf58037732a731a5fb3ef8581f"
+  url "https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz"
+  sha256 "60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427"
   license "Zlib"
 
   livecheck do
     url :stable
     regex(/^release-(3\.\d+\.\d+)$/i)
     strategy :github_releases
-  end
-
-  bottle do
-    root_url "https://github.com/0xsct/homebrew-tap/releases/download/sdl3-static-3.4.20"
-    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f8e8d246e8c238fe4bfcdf10a2f415f03a6da74ac010a58ea6376b9000d5e773"
-    sha256 cellar: :any_skip_relocation, tahoe:             "dceb4ff2c70ce2f52ba451ad234c6896d733a18589046f2d2771b922267428d7"
   end
 
   keg_only "static-only build that would shadow sdl3"
