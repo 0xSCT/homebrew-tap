@@ -11,6 +11,11 @@ class Sdl3Static < Formula
     strategy :github_releases
   end
 
+  bottle do
+    root_url "https://github.com/0xsct/homebrew-tap/releases/download/sdl3-static-3.4.22"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f543abd3df2f2bc03ff695a856693735f8b3fe08b5e712553a5222d77054e362"
+  end
+
   keg_only "static-only build that would shadow sdl3"
 
   depends_on "cmake" => :build
