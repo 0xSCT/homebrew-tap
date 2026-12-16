@@ -17,6 +17,11 @@ class OpensslAT11 < Formula
     skip "OpenSSL 1.1.1w is the final public 1.1.1 release"
   end
 
+  bottle do
+    root_url "https://github.com/0xsct/homebrew-tap/releases/download/openssl@1.1-1.1.1w"
+    sha256 arm64_golden_gate: "ae673361c170222452dba9de774b21d8e67d641bf370de7a7c5623d341c5e9c6"
+  end
+
   keg_only :versioned_formula
 
   depends_on "ca-certificates"
