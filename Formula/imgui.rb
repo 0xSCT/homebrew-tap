@@ -5,6 +5,11 @@ class Imgui < Formula
   sha256 "ab054563b427b32d3096a1bd975813d355aaabecfeb537f13cfda9d1dedfe2af"
   license "MIT"
 
+  bottle do
+    root_url "https://github.com/0xsct/homebrew-tap/releases/download/imgui-1.93.1"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7c6a4eed8e6ceedf2f98fd508351045ccdcaa93aed6b837d33e693d8ad568811"
+  end
+
   # Upstream ships no build system for the installed-library layout used by the
   # SCT builds (pkg-config modules imgui / imgui_impl_sdl2 / imgui_impl_opengl3,
   # same as the Linux cross toolchains). This formula compiles the core and the
