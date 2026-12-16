@@ -1,7 +1,7 @@
 cask "sct-aseprite" do
   arch arm: "arm64", intel: "x86_64"
 
-  version "1.3.18.6"
+  version "1.3.18.7"
   # User-built local archives differ with each native build.
   sha256 :no_check
 
