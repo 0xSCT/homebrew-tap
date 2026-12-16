@@ -58,9 +58,10 @@ jobs:
           - arch: arm64
             runner: xcode-27
             major: 27
-          - arch: x86_64
-            runner: macos-26-intel
-            major: 26
+          # Intel CI is paused (INTEL_CI_ENABLED in .github/scripts/tap_ci.rb). To restore:
+          # - arch: x86_64
+          #   runner: macos-26-intel
+          #   major: 26
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
