@@ -2,14 +2,14 @@ cask "sct-chromium" do
   arch arm: "Mac_Arm", intel: "Mac"
 
   on_arm do
-    version "160.0.8159.0,1743866"
-    sha256 "53a7981e0353e4518d21ffc51bfcfe4faa95fc61dacb9f33553bd8550fe590a4"
+    version "162.0.8221.0,1774315"
+    sha256 "076c7cebcacd3f7948cfd5574e47de21f778d9f444b0cbcafbb6e38b960bd632"
 
     depends_on macos: :golden_gate
   end
   on_intel do
-    version "160.0.8159.0,1743864"
-    sha256 "12cb5adbbb7ab1d00718add20944d96a0a4f2bc507a0ee53d02bf7eb85aac28c"
+    version "162.0.8221.0,1774322"
+    sha256 "a2b9f22f62f3cd7b7d58fcf0b1f4cb4baf87ce4129c98e1c90f3235ac19c17c7"
 
     depends_on macos: :tahoe
   end
