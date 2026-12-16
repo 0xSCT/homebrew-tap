@@ -212,7 +212,8 @@ class TapCITest < Minitest::Test
       assert_nil TapCI.verify_native_bottles!(
         expected_bottles: expected, architecture: "x86_64", directory: directory,
       )
-      File.delete("#{directory}/2.bottle.json")
+      last_index = data[:downloaded_bottles].length - 1
+      File.delete("#{directory}/#{last_index}.bottle.json")
       File.delete(data[:downloaded_bottles].last.fetch("archive_path"))
       error = assert_raises(ArgumentError) do
         TapCI.verify_native_bottles!(expected_bottles: expected, architecture: "x86_64", directory: directory)
@@ -410,11 +411,23 @@ class TapCITest < Minitest::Test
     rejection(/Native job attempt mismatch/) { |data| data[:selected_run]["jobs"][0]["run_attempt"] = 1 }
   end
 
+  def test_graphics_publication_needs_only_the_arm64_job_while_intel_ci_is_paused
+    with_publication do |data|
+      data[:expected_bottles].delete("0xsct/tap/llvm-sct")
+      data[:downloaded_bottles].reject! { |entry| entry["name"] == "0xsct/tap/llvm-sct" }
+      data[:selected_run]["jobs"].reject! { |job| job["name"] == "native (x86_64)" }
+      assert_nil TapCI.verify_publication!(**data)
+      data[:expected_bottles]["0xsct/tap/raygui"]["tags"] = %w[arm64_golden_gate tahoe]
+      error = assert_raises(ArgumentError) { TapCI.verify_publication!(**data) }
+      assert_match(/Invalid required tags/, error.message)
+    end
+  end
+
   def test_existing_architecture_payloads_do_not_hide_a_missing_formula
     rejection(%r{Missing bottle pair: 0xsct/tap/imgui arm64_golden_gate}) do |data|
       data[:expected_bottles]["0xsct/tap/imgui"] = {
         "pkg_version" => "1.92.5",
-        "tags"        => %w[arm64_golden_gate tahoe],
+        "tags"        => TapCI::GRAPHICS_TAGS,
         "path"        => "Library/Taps/0xsct/homebrew-tap/Formula/imgui.rb",
       }
     end
@@ -457,7 +470,7 @@ class TapCITest < Minitest::Test
         record = JSON.generate(entry["name"] => entry.slice("formula", "bottle"))
         File.write("#{directory}/#{index}.bottle.json", record)
       end
-      assert_equal 3, TapCI.downloaded_bottles(directory).size
+      assert_equal data[:downloaded_bottles].size, TapCI.downloaded_bottles(directory).size
       File.write("#{directory}/orphan.bottle.tar.gz", "orphan")
       error = assert_raises(ArgumentError) { TapCI.downloaded_bottles(directory) }
       assert_match(/Unpaired bottle archives/, error.message)
@@ -647,7 +660,7 @@ class TapCITest < Minitest::Test
       expected = {
         "0xsct/tap/raygui"   => {
           "pkg_version" => "4.0",
-          "tags"        => %w[arm64_golden_gate tahoe],
+          "tags"        => TapCI::GRAPHICS_TAGS,
           "path"        => "Library/Taps/0xsct/homebrew-tap/Formula/raygui.rb",
         },
         "0xsct/tap/llvm-sct" => {

@@ -11,8 +11,10 @@ module TapCI
   COMPILERS = %w[llvm-sct lldb-sct].freeze
   # shortcut: compiler CI is paused after Intel cancellation; restore with a suitable runner and revision bumps.
   COMPILER_CI_ENABLED = false
+  # Hosted Intel runners are too slow and fail; restore together with the x86_64 matrix entry in tests.yml.
+  INTEL_CI_ENABLED = false
   RUNNERS = { "arm64" => "xcode-27", "x86_64" => "macos-26-intel" }.freeze
-  GRAPHICS_TAGS = %w[arm64_golden_gate tahoe].freeze
+  GRAPHICS_TAGS = (INTEL_CI_ENABLED ? %w[arm64_golden_gate tahoe] : %w[arm64_golden_gate]).freeze
 
   module_function
 
@@ -68,7 +70,12 @@ module TapCI
   def platform_formulae(names, architecture)
     raise ArgumentError, "Unknown native architecture" unless RUNNERS.key?(architecture)
 
-    (COMPILER_CI_ENABLED && architecture == "x86_64") ? names : names - COMPILERS
+    # Compiler bottles are Intel-only, so they also need Intel CI.
+    if COMPILER_CI_ENABLED && INTEL_CI_ENABLED && architecture == "x86_64"
+      names
+    else
+      names - COMPILERS
+    end
   end
 
   def repository_identity?(identity)
