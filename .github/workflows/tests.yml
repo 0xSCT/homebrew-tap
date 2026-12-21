@@ -21,7 +21,9 @@ env:
   HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
 jobs:
+  # CI only works as tap 0xsct/tap. Forks skip it; their PRs run here upstream.
   syntax:
+    if: github.repository == '0xSCT/homebrew-tap'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -50,6 +52,7 @@ jobs:
           brew ruby -- "${gem_libs[@]}" .github/scripts/tap_ci_test.rb
 
   native:
+    if: github.repository == '0xSCT/homebrew-tap'
     name: native (${{ matrix.arch }})
     strategy:
       fail-fast: false
