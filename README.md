@@ -26,6 +26,8 @@ archives. `0xSCT/homebrew-tap` is the tap `0xsct/tap`.
 | `sct-gstreamer-runtime` | 1.28.8 | Official SDK cask is disabled; installs the universal runtime |
 | `sct-gstreamer-development` | 1.28.8 | Installs the matching universal SDK, including static archives |
 | `sct-aseprite` | 1.3.18.7 | Installs your host-built app, without distributing binaries |
+| `whitegate-lite` | 0.3.1 | Not in Homebrew; upstream universal installer for the macOS network monitor |
+| `olaireky` | 0.1.2 | Not in Homebrew; upstream universal installer for the per-app traffic viewer |
 
 Each package was checked against the [official package index][09] first.
 Custom variants use distinct names so they never replace official packages.
@@ -61,7 +63,14 @@ Upstream binary casks:
 ```sh
 brew install --cask 0xsct/tap/sct-chromium
 brew install --cask 0xsct/tap/sct-gstreamer-development
+brew install --cask 0xsct/tap/whitegate-lite 0xsct/tap/olaireky
 ```
+
+WhiteGate Lite and Olaireky share one root service, `whitegated`, installed
+as a LaunchDaemon with `/usr/local/bin/whitegatectl`. Their universal
+installers are not signed with an Apple Developer ID. Uninstalling one keeps
+the service while the other remains; uninstalling both removes it but keeps
+the log in `/Library/Application Support/WhiteGate`.
 
 The development cask pulls in its matching runtime. Use a clean host: the
 SDK installs to `/Library/Frameworks/GStreamer.framework`, not a Homebrew
