@@ -11,6 +11,11 @@ class Swiftdc < Formula
     skip "Upstream publishes untagged stable snapshots on master"
   end
 
+  bottle do
+    root_url "https://github.com/0xsct/homebrew-tap/releases/download/swiftdc-0.0.0-20261214_1"
+    sha256 cellar: :any, arm64_golden_gate: "607fff8f5ae60780f7c58da7d95e1fe8624851911b31c97ba666908f30e081a1"
+  end
+
   depends_on "pkgconf" => :build
   depends_on "openssl@3"
   uses_from_macos "swift" => :build
