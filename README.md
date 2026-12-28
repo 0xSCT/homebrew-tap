@@ -20,8 +20,11 @@ archives. `0xSCT/homebrew-tap` is the tap `0xsct/tap`.
 | `raygui` | 5.0 | Missing from core; installs a header and static implementation |
 | `raylib-static` | 6.2 | Official raylib has a static archive but disables JPEG decoding |
 | `openssl@1.1` | 1.1.1w | Removed from core; end-of-life, keg-only, for legacy software only |
+| `swiftdc` | 2026-12-14 snapshot | Swift and Objective-C metadata and ARM64 Mach-O decompilation |
+| `remill` | 6.0.1 | Machine code to LLVM bitcode library and `remill-lift` CLI |
 | `llvm-sct` | 23.1.5, revision 1 | Current official macOS bottles do not cover Intel |
 | `lldb-sct` | 23.1.5, revision 1 | Current official macOS bottles do not cover Intel |
+| `rar` | ARM 7.30 / Intel 7.23 | RARLAB `rar` and `unrar`; official cask disabled |
 | `sct-chromium` | 162.0.8221.0 | Official cask is disabled; this tap pins native snapshot downloads |
 | `sct-gstreamer-runtime` | 1.28.8 | Official SDK cask is disabled; installs the universal runtime |
 | `sct-gstreamer-development` | 1.28.8 | Installs the matching universal SDK, including static archives |
@@ -31,7 +34,7 @@ archives. `0xSCT/homebrew-tap` is the tap `0xsct/tap`.
 
 Each package was checked against the [official package index][09] first.
 Custom variants use distinct names so they never replace official packages.
-Chromium and the official GStreamer casks were disabled for failing
+The official RAR, Chromium and GStreamer casks were disabled for failing
 Gatekeeper checks. This tap *does not fix* upstream signing or
 remove macOS security protections.
 
@@ -45,6 +48,16 @@ brew install 0xsct/tap/sdl2-static 0xsct/tap/sdl3-static
 brew install 0xsct/tap/raylib-static 0xsct/tap/raygui
 brew install 0xsct/tap/openssl@1.1
 ```
+
+```sh
+brew install 0xsct/tap/swiftdc 0xsct/tap/remill
+```
+
+SwiftDC uses a pinned stable `master` snapshot and its SwiftPM lockfile.
+The tap builds it on ARM and Intel; its decoder handles ARM64 instructions
+only, regardless of host CPU. The Intel build applies a small Swift 6.3
+compatibility patch. Native research fixtures still require Apple Silicon.
+Remill uses Homebrew `llvm@22` and installs `remill-lift` alongside `remill-lift-22`.
 
 Compilers on ARM: use the official packages.
 
@@ -61,6 +74,7 @@ brew install 0xsct/tap/llvm-sct 0xsct/tap/lldb-sct
 Upstream binary casks:
 
 ```sh
+brew install --cask 0xsct/tap/rar
 brew install --cask 0xsct/tap/sct-chromium
 brew install --cask 0xsct/tap/sct-gstreamer-development
 brew install --cask 0xsct/tap/whitegate-lite 0xsct/tap/olaireky
@@ -248,7 +262,7 @@ flowchart LR
     Publish --> Releases[GitHub Releases bottles and bottle metadata]
 ```
 
-`tests.yml` runs on pull requests and pushes to `main`. Graphics formulae
+`tests.yml` runs on pull requests and pushes to `main`. Active formulae
 build natively on an ARM macOS 27 runner, pass `brew test`, and must
 pass bottle identity, version and hash checks.
 Core dependencies are never bottled here. Casks reuse checksum-checked
