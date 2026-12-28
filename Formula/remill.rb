@@ -48,6 +48,23 @@ class Remill < Formula
       include.install "kit/include/xed"
       lib.install Dir["kit/lib/*.a"]
     end
+    inreplace "dependencies/XEDConfig.cmake.in" do |s|
+      s.gsub!(<<~CMAKE, <<~CMAKE)
+        add_library(XED::ILD STATIC IMPORTED)
+        set_target_properties(XED::ILD PROPERTIES
+            IMPORTED_CONFIGURATIONS "NOCONFIG"
+            IMPORTED_LOCATION_NOCONFIG "${XED_LIBRARY}"
+            INTERFACE_INCLUDE_DIRECTORIES "${PACKAGE_PREFIX_DIR}/include"
+        )
+      CMAKE
+        add_library(XED::ILD STATIC IMPORTED)
+        set_target_properties(XED::ILD PROPERTIES
+            IMPORTED_CONFIGURATIONS "NOCONFIG"
+            IMPORTED_LOCATION_NOCONFIG "${ILD_LIBRARY}"
+            INTERFACE_INCLUDE_DIRECTORIES "${PACKAGE_PREFIX_DIR}/include"
+        )
+      CMAKE
+    end
     (lib/"cmake/XED").install "dependencies/XEDConfig.cmake.in" => "XEDConfig.cmake"
 
     # Local FetchContent sources skip its patch step. Apply both patch sets in upstream order.
@@ -100,9 +117,12 @@ class Remill < Formula
       cmake_minimum_required(VERSION 3.21)
       project(consumer LANGUAGES C CXX)
       find_package(remill CONFIG REQUIRED)
+      find_package(XED CONFIG REQUIRED)
       add_executable(consumer main.cpp)
+      add_executable(xed-consumer xed.c)
       target_include_directories(consumer PRIVATE ${LLVM_INCLUDE_DIRS})
       target_link_libraries(consumer PRIVATE remill)
+      target_link_libraries(xed-consumer PRIVATE XED::ILD)
     CMAKE
     (testpath/"main.cpp").write <<~CPP
       #include <remill/Arch/Name.h>
@@ -111,9 +131,18 @@ class Remill < Formula
                remill::GetArchName("aarch64") != remill::kArchAArch64LittleEndian;
       }
     CPP
+    (testpath/"xed.c").write <<~C
+      #include <xed/xed-interface.h>
+      #include <xed/xed-init.h>
+      int main(void) {
+        xed_tables_init();
+        return 0;
+      }
+    C
     system "cmake", "-S", ".", "-B", "build", "-DCMAKE_PREFIX_PATH=#{prefix};#{formula_opt_prefix("llvm@22")}"
     system "cmake", "--build", "build"
     system "./build/consumer"
+    system "./build/xed-consumer"
 
     # Return instructions exercise both installed semantics modules and the LLVM backend.
     { "amd64" => "c3", "aarch64" => "c0035fd6" }.each do |arch, bytes|
