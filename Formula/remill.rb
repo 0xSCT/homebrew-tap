@@ -6,6 +6,11 @@ class Remill < Formula
   license "Apache-2.0"
   revision 1
 
+  bottle do
+    root_url "https://github.com/0xsct/homebrew-tap/releases/download/remill-6.0.1_1"
+    sha256 arm64_golden_gate: "6b5579d858e370a5bdb9eb9ba7b63d75c3b46975ba80adbf05100414a469b066"
+  end
+
   depends_on "cmake" => [:build, :test]
   depends_on "ninja" => :build
   depends_on "python@3.15" => :build
