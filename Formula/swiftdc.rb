@@ -5,6 +5,7 @@ class Swiftdc < Formula
   version "0.0.0-20261214"
   sha256 "9c1723a807e1c3199fb1171d7a8b1cdc85688be9d40555ee15aaf862496408cd"
   license "MIT"
+  revision 1
 
   livecheck do
     skip "Upstream publishes untagged stable snapshots on master"

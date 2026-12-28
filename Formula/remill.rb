@@ -4,6 +4,7 @@ class Remill < Formula
   url "https://github.com/lifting-bits/remill/archive/refs/tags/v6.0.1.tar.gz"
   sha256 "83116c7f45a70df523c0c0a228665a0bb6473e5bab7996e3656a54565605cdf1"
   license "Apache-2.0"
+  revision 1
 
   depends_on "cmake" => [:build, :test]
   depends_on "ninja" => :build
